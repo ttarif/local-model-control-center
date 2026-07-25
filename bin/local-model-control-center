@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+exec gjs -m "$REPO_ROOT/app/main.js" "$@"

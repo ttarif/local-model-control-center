@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>Local Model Control Center</title>
+  <style>
+    .icon-surface { fill: #202124; }
+    .icon-foreground { stroke: #ececec; }
+    .icon-accent { fill: #8d8d8d; }
+  </style>
+  <rect class="icon-surface" x="5" y="5" width="118" height="118" rx="28"/>
+  <g class="icon-foreground" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="25" y="25" width="78" height="78" rx="14"/>
+    <path d="M45 8v17M64 8v17M83 8v17M45 103v17M64 103v17M83 103v17M8 45h17M8 64h17M8 83h17M103 45h17M103 64h17M103 83h17"/>
+    <path d="M44 50h40M44 64h40M44 78h24"/>
+    <circle class="icon-accent" cx="82" cy="78" r="5" stroke="none"/>
+  </g>
+</svg>

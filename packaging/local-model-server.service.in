@@ -1,0 +1,16 @@
+# Managed by Local Model Control Center.
+[Unit]
+Description=Local OpenVINO model server for OMP
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@PROJECT_DIR@/bin/local-model-server
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+KillSignal=SIGINT
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

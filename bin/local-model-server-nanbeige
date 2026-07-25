@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+OPENVINO_VENV="${OPENVINO_VENV:-$HOME/openvino-nightly/venv-0722}"
+SETTINGS="${SETTINGS:-$HOME/.config/local-model-control/settings-nanbeige.json}"
+exec "$OPENVINO_VENV/bin/python" \
+  "$REPO_ROOT/server/local_model_server.py" \
+  --settings "$SETTINGS"

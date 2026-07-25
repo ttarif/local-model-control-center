@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# venv-0722 bundles a patched openvino_genai (2026.4.0.0-3308-79bc2469701, built from
+# openvino.genai master @79bc2469) that fixes hybrid-model prompt-lookup speculative
+# decoding: the stock build (through at least dev20260722/build 3297) never reserves or
+# promotes linear-attention (GatedDeltaNet) recurrent-state checkpoints around a
+# speculative verify step, so a rejected n-gram candidate permanently corrupts the
+# recurrent state and generation degenerates into repetition. See
+# ornith-openvino-arc140t/ACCELERATION-PLAN.md and results/benchmark-results.json
+# (acceleration_plan_20260722_fix) for the patch, root cause, and verification. Self-contained
+# venv (pip-installed openvino/openvino-genai/openvino-tokenizers + fastapi/uvicorn), no
+# PYTHONPATH/LD_LIBRARY_PATH bundle needed.
+#
+# install.sh sets OPENVINO_VENV to the venv path and writes it into the installed copy
+# of this script. Until then the script resolves it from the sibling openvino-nightly dir.
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+OPENVINO_VENV="${OPENVINO_VENV:-$HOME/openvino-nightly/venv-0722}"
+SETTINGS="${SETTINGS:-$HOME/.config/local-model-control/settings.json}"
+exec "$OPENVINO_VENV/bin/python" \
+  "$REPO_ROOT/server/local_model_server.py" \
+  --settings "$SETTINGS"

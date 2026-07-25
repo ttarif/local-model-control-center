@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -u
+
+SERVICE=local-model-server.service
+state=$(systemctl --user is-active "$SERVICE" 2>/dev/null || true)
+
+case "$state" in
+  active)
+    health=$(curl --silent --max-time 1 http://127.0.0.1:8011/health 2>/dev/null || true)
+    if [[ -n "$health" ]] && model=$(printf '%s' "$health" | jq -r '.model // empty' 2>/dev/null) && [[ -n "$model" ]]; then
+      profile=$(printf '%s' "$health" | jq -r '.profile // "unknown"')
+      memory_bytes=$(systemctl --user show "$SERVICE" -p MemoryCurrent --value 2>/dev/null || printf '0')
+      memory_gib=$(python - "$memory_bytes" <<'PY'
+import sys
+print(f"{int(sys.argv[1] or 0) / 1024**3:.1f}")
+PY
+)
+      jq -cn --arg text "󰚩" --arg tooltip "Local model ready\n${model}\nProfile: ${profile}\nMemory: ${memory_gib} GiB\n\nClick to open controls" '{text:$text,tooltip:$tooltip,class:"running"}'
+    else
+      jq -cn '{text:"󰚩",tooltip:"Local model is loading\n\nClick to open controls",class:"loading"}'
+    fi
+    ;;
+  activating)
+    jq -cn '{text:"󰚩",tooltip:"Local model is starting\n\nClick to open controls",class:"loading"}'
+    ;;
+  failed)
+    jq -cn '{text:"󰚩",tooltip:"Local model server failed\n\nClick to inspect and restart",class:"error"}'
+    ;;
+  *)
+    jq -cn '{text:"󰚩",tooltip:"Local model is stopped\n\nClick to open controls",class:"stopped"}'
+    ;;
+esac

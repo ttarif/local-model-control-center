@@ -1,0 +1,124 @@
+{
+  "model_name": {
+    "label": "API model name",
+    "description": "Identifier exposed through the OpenAI-compatible API. The current value is preserved; selecting another detected export fills a derived, editable default.",
+    "type": "string"
+  },
+  "model_dir": {
+    "label": "Local model",
+    "description": "Auto-detected complete OpenVINO model exports under ~/models. Selecting a different model requires a server restart.",
+    "type": "path"
+  },
+  "profile": {
+    "label": "Inference profile",
+    "description": "Fast uses the stateful U8 path for maximum short-prompt prefill. Long uses U4 continuous batching, 2,048-token chunks, and prefix caching for coding-agent conversations. Sparse adds TriShape attention and roughly doubles 64K prefill speed with a possible accuracy tradeoff.",
+    "type": "choice",
+    "choices": ["fast", "long", "sparse"]
+  },
+  "kv_cache_precision": {
+    "label": "KV cache precision",
+    "description": "U8 gives the best measured short-context prefill. U4 halves KV storage and is the best long-context setting. F16 maximizes cache fidelity but consumes much more memory.",
+    "type": "choice",
+    "choices": ["u4", "u8", "f16"]
+  },
+  "dynamic_quantization_group_size": {
+    "label": "Activation quantization group",
+    "description": "0 disables runtime activation quantization and produced the best overall Ornith performance. Groups 32-128 slightly changed decode speed but substantially reduced prefill throughput.",
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 128
+  },
+  "prefill_chunk_tokens": {
+    "label": "Prefill chunk tokens",
+    "description": "Maximum prompt tokens processed per scheduler iteration. 2,048 was the fastest stable 64K setting. Larger values increase peak GPU memory and can fail under pressure.",
+    "type": "integer",
+    "minimum": 256,
+    "maximum": 4096,
+    "step": 256
+  },
+  "cache_size_gb": {
+    "label": "Scheduler cache (GB)",
+    "description": "Fixed memory budget for KV and hybrid linear-attention state. Four GB is verified for one 64K request. Increase for concurrent or longer requests; too small terminates requests, too large reduces desktop headroom.",
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 16
+  },
+  "max_num_seqs": {
+    "label": "Concurrent sequences",
+    "description": "Maximum active generations. One gives best single-user latency for OMP. Higher values improve aggregate throughput while reducing per-request speed and memory headroom.",
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 8
+  },
+  "enable_prefix_caching": {
+    "label": "Prefix caching",
+    "description": "Reuses repeated system prompts and conversation prefixes across OMP requests, reducing time to first token. It consumes cache memory and is most useful for multi-turn agent sessions.",
+    "type": "boolean"
+  },
+  "dynamic_split_fuse": {
+    "label": "Dynamic SplitFuse",
+    "description": "Splits long prompts into scheduler chunks while interleaving decode work. Keep enabled for long-context serving; disabling can help only very short, non-batched prompts.",
+    "type": "boolean"
+  },
+  "enable_prompt_lookup": {
+    "label": "Prompt-lookup speculative decoding",
+    "description": "Draftless n-gram speculative decoding, layered on top of the long/sparse profile (composes with TriShape and, as of the 2026-07-23 patch, with prefix caching). Verified lossless on this hybrid (GatedDeltaNet) model: patched openvino_genai reserves/promotes linear-attention interval-checkpoint snapshots around the verify step, checked token-identical same-session (including checkpoint-boundary crossings) and across multi-turn warm-restore. Measured multi-turn: turn-2 decode +58% on copy-heavy code output with warm-prefix TTFT preserved (ratio 1.02); ~0% on novel prose. Off by default; recommended for coding-agent workloads. Very long contexts (tens of thousands of tokens) plus lookup may need a larger cache size. See ACCELERATION-PLAN.md.",
+    "type": "boolean"
+  },
+  "num_assistant_tokens": {
+    "label": "Prompt-lookup draft length",
+    "description": "Tokens proposed per speculative round when prompt lookup is enabled, verified in one target forward. Higher values help copy-heavy output but waste compute when acceptance is low. No effect when prompt lookup is disabled.",
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 16
+  },
+  "max_ngram_size": {
+    "label": "Prompt-lookup n-gram size",
+    "description": "Suffix length matched against the context to source a draft when prompt lookup is enabled. 3 is a robust default. No effect when prompt lookup is disabled.",
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 8
+  },
+  "max_tokens": {
+    "label": "Default maximum output",
+    "description": "Maximum generated tokens when the client does not specify a limit. OMP normally supplies its own cap. Larger values allow longer reasoning but can occupy the model for much longer.",
+    "type": "integer",
+    "minimum": 128,
+    "maximum": 16384,
+    "step": 128
+  },
+  "temperature": {
+    "label": "Temperature",
+    "description": "0 selects deterministic greedy decoding and maximum reproducibility. 0.6 is Ornith's recommended coding setting and improves exploration at a small sampling cost.",
+    "type": "number",
+    "minimum": 0,
+    "maximum": 2,
+    "step": 0.1
+  },
+  "top_p": {
+    "label": "Top-p",
+    "description": "Nucleus-sampling probability mass. 0.95 is the tested Ornith recommendation. It has no effect when temperature is 0.",
+    "type": "number",
+    "minimum": 0.1,
+    "maximum": 1,
+    "step": 0.05
+  },
+  "top_k": {
+    "label": "Top-k",
+    "description": "Restricts sampling to the most likely tokens. 20 is the tested Ornith recommendation. It has no effect when temperature is 0.",
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 200
+  },
+  "enable_thinking": {
+    "label": "Reasoning mode",
+    "description": "Allows Ornith to produce a hidden reasoning trace before its final answer. This improves hard coding tasks but consumes output tokens and increases latency.",
+    "type": "boolean"
+  },
+  "cache_dir": {
+    "label": "OpenVINO kernel cache directory",
+    "description": "Path where OpenVINO caches compiled GPU kernels. On subsequent restarts the model loads ~2.5 s faster. Leave empty to disable. Benchmarked net-negative for this sparse-profile VLMPipeline on this machine (GPU JIT recompilation beat reading 1.4 GB of cached kernel blobs from a cold page cache); kept opt-in rather than removed.",
+    "type": "string",
+    "optional": true
+  }
+}

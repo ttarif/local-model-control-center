@@ -1,0 +1,63 @@
+/* Omarchy-aligned monochrome surfaces with semantic service-state accents. */
+@define-color lm_surface shade(@window_bg_color, 1.08);
+@define-color lm_border alpha(@window_fg_color, 0.14);
+@define-color lm_badge alpha(@window_fg_color, 0.08);
+@define-color lm_focus alpha(@accent_color, 0.34);
+@define-color lm_error_surface alpha(@error_color, 0.10);
+
+.service-hero {
+  background-color: @lm_surface;
+  border: 1px solid @lm_border;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.state-pill {
+  background-color: @lm_badge;
+  border-radius: 999px;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 6px 12px;
+}
+
+.state-icon.state-running,
+.state-pill.state-running {
+  color: @success_color;
+}
+
+.state-icon.state-loading,
+.state-pill.state-loading {
+  color: @warning_color;
+}
+
+.state-icon.state-stopped,
+.state-pill.state-stopped {
+  color: @window_fg_color;
+}
+
+.state-icon.state-error,
+.state-pill.state-error {
+  color: @error_color;
+}
+
+.metric-value {
+  font-feature-settings: "tnum";
+  font-weight: 600;
+}
+
+.setting-error {
+  background-color: @lm_error_surface;
+  outline: 2px solid alpha(@error_color, 0.36);
+  outline-offset: -2px;
+}
+
+.setting-error subtitle {
+  color: @error_color;
+}
+
+.service-actions button:focus-visible,
+.setting-error entry:focus-visible,
+.setting-error spinbutton:focus-visible {
+  outline-color: @lm_focus;
+}

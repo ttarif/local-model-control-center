@@ -1,0 +1,13 @@
+# Managed by Local Model Control Center.
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Local Model Control Center
+GenericName=Local AI Model Settings
+Comment=Configure and operate a local OpenVINO model server
+Exec=gjs -m @PROJECT_DIR@/app/main.js
+Icon=@PROJECT_DIR@/assets/io.omarchy.LocalModelControl.svg
+Terminal=false
+Categories=Utility;
+Keywords=AI;LLM;OpenVINO;local model;
+StartupNotify=true

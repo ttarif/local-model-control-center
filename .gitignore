@@ -1,0 +1,24 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime output and local state
+*.log
+*.pid
+*.sock
+.coverage
+.pytest_cache/
+
+# Editor and desktop metadata
+.idea/
+.vscode/
+.DS_Store
+*~
+*.swp
+
+# Never commit a developer's active settings or model artifacts
+settings.json
+models/
+openvino-nightly/

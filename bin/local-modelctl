@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-status}" in
+  start)
+    systemctl --user start local-model-server.service
+    ;;
+  stop)
+    systemctl --user stop local-model-server.service
+    ;;
+  restart)
+    systemctl --user restart local-model-server.service
+    ;;
+  status)
+    systemctl --user status local-model-server.service --no-pager
+    ;;
+  health)
+    curl --fail --silent http://127.0.0.1:8011/health
+    printf '\n'
+    ;;
+  logs)
+    journalctl --user -u local-model-server.service -f
+    ;;
+  *)
+    echo "Usage: local-modelctl {start|stop|restart|status|health|logs}" >&2
+    exit 2
+    ;;
+esac
